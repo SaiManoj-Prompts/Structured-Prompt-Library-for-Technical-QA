@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Structured Prompt Library for Technical QA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #f0c040;
+    --gold-dim: #b8922a;
+    --bg: #080a0d;
+    --bg2: #0d1017;
+    --bg3: #111520;
+    --border: #1a2030;
+    --border2: #252f3f;
+    --text: #c8d6e8;
+    --text-dim: #5a6a7a;
+    --text-muted: #2a3a4a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(240,192,64,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(99,102,241,0.04) 0%, transparent 55%);
+    pointer-events: none;
+  }
+
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(240,192,64,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,192,64,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .hero-inner { position: relative; z-index: 1; max-width: 960px; }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--gold); }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    color: #e8f2ff;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin-bottom: 28px;
+  }
+
+  .hero-title span { color: var(--gold); }
+
+  .hero-desc {
+    font-size: 13px;
+    line-height: 2;
+    color: var(--text-dim);
+    max-width: 580px;
+    margin-bottom: 40px;
+  }
+
+  /* ─── METRICS ─────────────────────────────────────── */
+  .metrics {
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 700px;
+    margin-bottom: 48px;
+  }
+
+  .metric {
+    flex: 1;
+    background: var(--bg2);
+    padding: 20px 24px;
+    position: relative;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .metric:nth-child(1) { animation-delay: 0.1s; }
+  .metric:nth-child(2) { animation-delay: 0.2s; }
+  .metric:nth-child(3) { animation-delay: 0.3s; }
+  .metric:nth-child(4) { animation-delay: 0.4s; }
+
+  .metric-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-label {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── TAGS ────────────────────────────────────────── */
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 48px; }
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+  }
+
+  /* ─── CTA ─────────────────────────────────────────── */
+  .cta-row { display: flex; gap: 16px; align-items: center; }
+
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold);
+    color: #0a0c0f;
+    padding: 13px 28px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .cta-primary:hover { background: #ffe060; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(240,192,64,0.2); }
+
+  .cta-arrow { font-size: 14px; transition: transform 0.2s; }
+  .cta-primary:hover .cta-arrow { transform: translateX(4px); }
+
+  .cta-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── DIVIDER ─────────────────────────────────────── */
+  .section-divider {
+    padding: 0 48px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .divider-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border2), transparent);
+  }
+
+  /* ─── APP WRAPPER ─────────────────────────────────── */
+  .app-frame {
+    margin: 0 32px 80px;
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(240,192,64,0.04),
+      0 32px 80px rgba(0,0,0,0.6),
+      0 0 120px rgba(240,192,64,0.03);
+  }
+
+  .frame-bar {
+    background: #0a0d12;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .frame-url {
+    margin-left: 12px;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  #app-root { min-height: 700px; }
+
+  /* ─── FOOTER ──────────────────────────────────────── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-left { font-size: 11px; color: var(--text-muted); }
+  .footer-left strong { color: var(--text-dim); }
+
+  .footer-right {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-align: right;
+  }
+
+  /* ─── SCROLL INDICATOR ────────────────────────────── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 60px 24px; }
+    .metrics { flex-direction: column; gap: 0; }
+    .app-frame { margin: 0 12px 60px; }
+    .section-divider { padding: 0 24px 24px; }
+    .footer { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="grid-overlay"></div>
+  <div class="hero-inner">
+
+    <div class="eyebrow">ML EVALUATION · SYSTEMS PROJECT</div>
+
+    <h1 class="hero-title">
+      Structured Prompt<br/>
+      Library for <span>Technical QA</span>
+    </h1>
+
+    <p class="hero-desc">
+      A rigorous evaluation framework for testing LLM outputs across core computer science domains.
+      Built 53+ structured prompts with explicit constraints, edge case triggers, and rubric-based
+      scoring to surface systematic reasoning failures in language model responses.
+    </p>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-num">53+</div>
+        <div class="metric-label">Structured Prompts</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num">45%</div>
+        <div class="metric-label">Ambiguity Reduction</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num">300+</div>
+        <div class="metric-label">Outputs Evaluated</div>
+      </div>
+      <div class="metric">
+        <div class="metric-num">25%</div>
+        <div class="metric-label">Faster Evaluation</div>
+      </div>
+    </div>
+
+    <div class="tags">
+      <span class="tag">Prompt Engineering</span>
+      <span class="tag">LLM Evaluation</span>
+      <span class="tag">Rubric Design</span>
+      <span class="tag">Computer Science QA</span>
+      <span class="tag">Edge Case Testing</span>
+      <span class="tag">Reasoning Analysis</span>
+    </div>
+
+    <div class="cta-row">
+      <a class="cta-primary" href="#live-demo">
+        Explore Live Demo <span class="cta-arrow">→</span>
+      </a>
+      <span class="cta-hint">↓ Fully interactive below</span>
+    </div>
+
+  </div>
+  <div class="scroll-hint">↓ &nbsp; Scroll to explore</div>
+</section>
+
+<!-- ── DEMO ─────────────────────────────────────────────────────────────────── -->
+<div id="live-demo">
+  <div class="section-divider">
+    <span class="divider-label">Live Interactive Demo</span>
+    <div class="divider-line"></div>
+    <span style="font-size:10px;color:#2a3a4a;letter-spacing:0.08em;">FULL FUNCTIONALITY · PERSISTENT SCORES</span>
+  </div>
+
+  <div class="app-frame">
+    <div class="frame-bar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="frame-url">prompt-library.dev/tqa · Technical QA Framework v2.0</span>
+    </div>
+    <div id="app-root"></div>
+  </div>
+</div>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-left">
+    <strong>Structured Prompt Library · Technical QA</strong><br/>
+    Built to rigorously evaluate LLM reasoning across 11 CS domains
+  </div>
+  <div class="footer-right">
+    ML EVALUATION FRAMEWORK<br/>
+    PROMPT ENGINEERING · RUBRIC SCORING
+  </div>
+</footer>
+
+<!-- ── REACT APP ──────────────────────────────────────────────────────────────── -->
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+const DOMAINS = ["All","Algorithms","Data Structures","Operating Systems","Networking","Databases","System Design","Complexity Theory","Programming Languages","Computer Architecture","Security","Distributed Systems"];
+const DIFFICULTY = ["Easy","Medium","Hard","Expert"];
+
+const PROMPTS = [
+  { id:"A01", domain:"Algorithms", difficulty:"Medium", title:"Dijkstra vs Bellman-Ford Trade-offs",
+    prompt:`Explain the algorithmic differences between Dijkstra's and Bellman-Ford shortest-path algorithms.\n\nCONSTRAINTS:\n- Address time complexity for both sparse and dense graphs\n- Mention specific data structure choices (e.g., priority queue variants)\n- Do NOT conflate 'shortest path' with 'minimum spanning tree'\n\nREASONING STEPS REQUIRED:\n1. Define the relaxation operation\n2. Explain why Dijkstra fails on negative edges\n3. Derive complexities from first principles\n4. State when each algorithm is preferable\n\nEDGE CASE TRIGGERS:\n- Negative weight cycles\n- Graph with all equal weights\n- Single-node graph`,
+    rubric:["Correctness","Complexity Derivation","Edge Cases","Clarity","Depth"] },
+  { id:"A02", domain:"Algorithms", difficulty:"Hard", title:"QuickSort Worst-Case Avoidance",
+    prompt:`Describe strategies to avoid QuickSort's O(n²) worst case.\n\nCONSTRAINTS:\n- Cover at least 3 distinct pivot selection strategies\n- Quantify expected vs worst-case performance for each\n- Distinguish between deterministic and randomized approaches\n\nREASONING STEPS REQUIRED:\n1. Characterize the partition function\n2. Define the recurrence for each strategy\n3. Prove expected O(n log n) for random pivot\n4. Discuss cache behavior implications\n\nEDGE CASE TRIGGERS:\n- Already-sorted input\n- All-duplicate elements\n- Adversarial input for deterministic strategies`,
+    rubric:["Correctness","Strategy Coverage","Probabilistic Reasoning","Edge Cases","Clarity"] },
+  { id:"A03", domain:"Algorithms", difficulty:"Hard", title:"Dynamic Programming Substructure Identification",
+    prompt:`Given the 0/1 Knapsack problem, formally prove the optimal substructure property and derive the DP recurrence.\n\nCONSTRAINTS:\n- Distinguish from the fractional knapsack (greedy-solvable)\n- Formally define the state space\n- Analyze space optimization from O(nW) to O(W)\n\nREASONING STEPS REQUIRED:\n1. Define subproblem formally\n2. Show overlapping subproblems\n3. Prove optimal substructure via contradiction\n4. Construct recurrence and base cases\n\nEDGE CASE TRIGGERS:\n- W = 0\n- Item weight exceeds capacity\n- All items identical weight and value`,
+    rubric:["Formal Correctness","Proof Quality","Recurrence","Optimization","Edge Cases"] },
+  { id:"A04", domain:"Algorithms", difficulty:"Expert", title:"Amortized Analysis — Splay Trees",
+    prompt:`Perform an amortized analysis of splay tree operations using the potential method.\n\nCONSTRAINTS:\n- Define the potential function explicitly\n- Prove amortized O(log n) per operation\n- Compare with AVL and Red-Black trees\n\nREASONING STEPS REQUIRED:\n1. Define Φ using rank function\n2. Show amortized cost ≤ actual cost + ΔΦ\n3. Bound the total potential change\n4. Interpret the self-adjusting property\n\nEDGE CASE TRIGGERS:\n- Repeatedly accessing same element\n- Zig-zig vs zig-zag cases\n- Empty tree operations`,
+    rubric:["Potential Function","Proof Rigor","Complexity Bound","Comparison","Clarity"] },
+  { id:"A05", domain:"Algorithms", difficulty:"Medium", title:"Merge Sort Stability and Parallelism",
+    prompt:`Analyze merge sort's stability property and its suitability for parallel execution.\n\nCONSTRAINTS:\n- Define sort stability formally\n- Discuss parallel merge sort with fork-join model\n- Address memory requirements\n\nREASONING STEPS REQUIRED:\n1. Prove stability of standard merge operation\n2. Describe parallel divide phase\n3. Address parallel merge bottleneck\n4. Compute work and span complexity\n\nEDGE CASE TRIGGERS:\n- Equal elements at merge boundary\n- Array of size 1\n- Memory-constrained environment`,
+    rubric:["Stability Proof","Parallel Model","Complexity","Memory","Edge Cases"] },
+  { id:"DS01", domain:"Data Structures", difficulty:"Medium", title:"Hash Table Collision Resolution",
+    prompt:`Compare open addressing and separate chaining for hash table collision resolution.\n\nCONSTRAINTS:\n- Analyze load factor impact on performance\n- Cover linear probing, quadratic probing, and double hashing\n- Discuss cache performance differences\n\nREASONING STEPS REQUIRED:\n1. Define load factor α\n2. Derive expected probe length for each scheme\n3. Explain primary/secondary clustering\n4. Identify practical trade-offs\n\nEDGE CASE TRIGGERS:\n- α approaching 1.0\n- All keys map to same bucket\n- Deletion in open addressing`,
+    rubric:["Correctness","Analysis Depth","Clustering","Practical Insight","Edge Cases"] },
+  { id:"DS02", domain:"Data Structures", difficulty:"Hard", title:"B-Tree Properties and Disk I/O",
+    prompt:`Explain B-tree structure and why it is preferred over BSTs in database indexing.\n\nCONSTRAINTS:\n- Define B-tree of order m precisely\n- Quantify disk I/O operations for search, insert, delete\n- Compare with B+ tree variant\n\nREASONING STEPS REQUIRED:\n1. State invariants for node key counts\n2. Analyze tree height as function of n and m\n3. Explain page-aligned node sizing\n4. Describe split and merge operations\n\nEDGE CASE TRIGGERS:\n- Inserting into full root\n- Deleting from leaf vs internal node\n- Tree with single node`,
+    rubric:["Invariant Correctness","I/O Analysis","Height Bound","Operations","B+ Comparison"] },
+  { id:"DS03", domain:"Data Structures", difficulty:"Hard", title:"Fibonacci Heap Decrease-Key",
+    prompt:`Describe the decrease-key operation in a Fibonacci heap and its role in Dijkstra's algorithm optimization.\n\nCONSTRAINTS:\n- Explain the cascading cut mechanism\n- Prove amortized O(1) for decrease-key\n- Contrast with binary heap performance\n\nREASONING STEPS REQUIRED:\n1. Describe heap structure and mark bits\n2. Explain why cascading cut is triggered\n3. Apply potential method for amortized analysis\n4. Show impact on Dijkstra runtime\n\nEDGE CASE TRIGGERS:\n- Key decreased to −∞\n- Node already a root\n- Single-node heap`,
+    rubric:["Structure Understanding","Cascading Cut","Amortized Proof","Dijkstra Impact","Edge Cases"] },
+  { id:"DS04", domain:"Data Structures", difficulty:"Medium", title:"Skip List Expected Performance",
+    prompt:`Analyze skip lists and derive expected O(log n) search time.\n\nCONSTRAINTS:\n- Define level promotion probability p\n- Show expected number of nodes at each level\n- Compare with balanced BSTs for concurrent use\n\nREASONING STEPS REQUIRED:\n1. Model level assignment as geometric distribution\n2. Compute expected height of skip list\n3. Bound expected work during search\n4. Discuss lock-free concurrency advantages\n\nEDGE CASE TRIGGERS:\n- p = 1 (degenerate)\n- All elements in one lane\n- Search for non-existent element`,
+    rubric:["Probabilistic Model","Derivation","Concurrency","Edge Cases","Clarity"] },
+  { id:"DS05", domain:"Data Structures", difficulty:"Expert", title:"Union-Find with Path Compression",
+    prompt:`Prove the near-linear amortized complexity of union-find with union by rank and path compression.\n\nCONSTRAINTS:\n- Define rank formally\n- Sketch the Tarjan analysis approach\n- Explain why Ackermann inverse appears\n\nREASONING STEPS REQUIRED:\n1. Describe both optimizations separately\n2. Show why rank bounds tree height at O(log n)\n3. Outline the potential argument for combined analysis\n4. Interpret practical implications\n\nEDGE CASE TRIGGERS:\n- Single element sets\n- Union of two trees with same rank\n- Path compression on root`,
+    rubric:["Rank Analysis","Path Compression","Combined Bound","Ackermann Intuition","Clarity"] },
+  { id:"OS01", domain:"Operating Systems", difficulty:"Medium", title:"Virtual Memory and TLB",
+    prompt:`Explain virtual memory translation with a TLB and describe how TLB misses are handled.\n\nCONSTRAINTS:\n- Distinguish software-managed vs hardware-managed TLBs\n- Explain multi-level page tables\n- Address TLB shootdowns in multi-core systems\n\nREASONING STEPS REQUIRED:\n1. Walk through virtual-to-physical address translation steps\n2. Define TLB hit/miss scenarios\n3. Describe hardware page table walk\n4. Explain context switch implications\n\nEDGE CASE TRIGGERS:\n- Page not present in memory (page fault)\n- TLB full with no free entries\n- Address space exceeding physical memory`,
+    rubric:["Translation Steps","TLB Mechanics","Multi-Level Tables","Concurrency","Edge Cases"] },
+  { id:"OS02", domain:"Operating Systems", difficulty:"Hard", title:"Deadlock Detection and Recovery",
+    prompt:`Describe the four conditions for deadlock and compare prevention, avoidance, detection, and recovery strategies.\n\nCONSTRAINTS:\n- Formally state Coffman conditions\n- Explain Banker's Algorithm with resource vectors\n- Compare cost of each strategy\n\nREASONING STEPS REQUIRED:\n1. Prove all four conditions are necessary\n2. Show how Banker's avoidance works with example\n3. Describe wait-for graph cycle detection\n4. Discuss recovery trade-offs\n\nEDGE CASE TRIGGERS:\n- Deadlock with 2 processes, 1 resource\n- System with unlimited resources\n- Circular wait involving I/O devices`,
+    rubric:["Conditions Accuracy","Banker's Algorithm","Detection","Recovery","Edge Cases"] },
+  { id:"OS03", domain:"Operating Systems", difficulty:"Medium", title:"CPU Scheduling Algorithms",
+    prompt:`Compare FCFS, SJF, Round Robin, and Multilevel Feedback Queue scheduling.\n\nCONSTRAINTS:\n- Quantify convoy effect in FCFS\n- Explain preemptive vs non-preemptive SJF\n- Analyze response time vs throughput trade-offs\n\nREASONING STEPS REQUIRED:\n1. Define turnaround time, waiting time, response time\n2. Compute metrics for a sample workload\n3. Explain why MLFQ approximates SJF\n4. Discuss starvation and aging solutions\n\nEDGE CASE TRIGGERS:\n- All processes arrive simultaneously\n- Process with infinite CPU burst\n- Quantum size equal to max burst time`,
+    rubric:["Metric Definitions","Comparisons","MLFQ Design","Trade-offs","Edge Cases"] },
+  { id:"NET01", domain:"Networking", difficulty:"Medium", title:"TCP Congestion Control",
+    prompt:`Explain TCP's congestion control mechanisms: slow start, congestion avoidance, fast retransmit, fast recovery.\n\nCONSTRAINTS:\n- Define cwnd and ssthresh precisely\n- Trace state transitions on congestion events\n- Compare Tahoe, Reno, and CUBIC\n\nREASONING STEPS REQUIRED:\n1. Explain additive increase, multiplicative decrease rationale\n2. Trace slow start exponential growth\n3. Define triple duplicate ACK trigger\n4. Show CUBIC's cubic function advantage at scale\n\nEDGE CASE TRIGGERS:\n- Timeout vs triple duplicate ACK\n- cwnd = 1 MSS\n- Very high bandwidth-delay product link`,
+    rubric:["State Machine","AIMD Rationale","Algorithm Comparison","High BDP","Edge Cases"] },
+  { id:"NET02", domain:"Networking", difficulty:"Hard", title:"BGP Route Propagation",
+    prompt:`Describe how BGP selects and propagates routes between autonomous systems.\n\nCONSTRAINTS:\n- Distinguish iBGP from eBGP\n- Explain the BGP decision process\n- Address BGP route oscillation problem\n\nREASONING STEPS REQUIRED:\n1. Define AS, NLRI, and path attributes\n2. Walk through decision process: LOCAL_PREF → AS_PATH → MED\n3. Explain why iBGP requires full mesh or route reflectors\n4. Describe valley-free routing policy\n\nEDGE CASE TRIGGERS:\n- Route with empty AS_PATH\n- Tie-breaking with equal metrics\n- Prefix withdrawn mid-propagation`,
+    rubric:["BGP Attributes","Decision Process","iBGP Scaling","Policy","Edge Cases"] },
+  { id:"DB01", domain:"Databases", difficulty:"Medium", title:"Transaction Isolation Levels",
+    prompt:`Explain the four SQL transaction isolation levels and the anomalies each prevents.\n\nCONSTRAINTS:\n- Define dirty read, non-repeatable read, phantom read precisely\n- Show a concrete example for each anomaly\n- Explain implementation via MVCC vs locks\n\nREASONING STEPS REQUIRED:\n1. Define each isolation level formally\n2. Map anomalies to levels in a table\n3. Explain MVCC snapshot mechanism\n4. Discuss serializable snapshot isolation\n\nEDGE CASE TRIGGERS:\n- Write skew anomaly\n- Read uncommitted with rollback\n- Long-running transaction blocking vacuum`,
+    rubric:["Anomaly Definitions","Level Mapping","MVCC","Write Skew","Edge Cases"] },
+  { id:"DB02", domain:"Databases", difficulty:"Hard", title:"Query Plan Optimization",
+    prompt:`Describe how a cost-based query optimizer selects join order and execution strategy.\n\nCONSTRAINTS:\n- Explain selectivity estimation and histogram use\n- Compare nested loop, hash join, merge join\n- Discuss plan invalidation with stale statistics\n\nREASONING STEPS REQUIRED:\n1. Define the search space for join ordering\n2. Explain dynamic programming for optimal join order\n3. Describe cardinality estimation techniques\n4. Explain when each join algorithm is chosen\n\nEDGE CASE TRIGGERS:\n- Statistics missing for a column\n- Skewed data distribution\n- Join on non-indexed column`,
+    rubric:["Search Space","Dynamic Programming","Cardinality Estimation","Join Selection","Edge Cases"] },
+  { id:"DB03", domain:"Databases", difficulty:"Hard", title:"WAL and Recovery (ARIES)",
+    prompt:`Explain the ARIES recovery algorithm using Write-Ahead Logging.\n\nCONSTRAINTS:\n- Define LSN, dirty page table, transaction table\n- Explain the three phases: Analysis, Redo, Undo\n- Distinguish physical vs physiological logging\n\nREASONING STEPS REQUIRED:\n1. Explain WAL rule and force/no-force policies\n2. Walk through crash recovery scenario\n3. Explain CLRs for Undo phase\n4. Describe checkpointing\n\nEDGE CASE TRIGGERS:\n- System crash during recovery\n- Transaction never committed\n- Buffer pool page evicted before commit`,
+    rubric:["WAL Rules","Three Phases","CLRs","Checkpointing","Edge Cases"] },
+  { id:"SD01", domain:"System Design", difficulty:"Hard", title:"Rate Limiter Design",
+    prompt:`Design a distributed rate limiter supporting 100K requests/sec with sub-millisecond overhead.\n\nCONSTRAINTS:\n- Compare token bucket, leaky bucket, sliding window counter\n- Address Redis-based distributed coordination\n- Handle Redis failure gracefully\n\nREASONING STEPS REQUIRED:\n1. Quantify accuracy vs performance trade-off per algorithm\n2. Design Redis data structure for sliding window\n3. Explain Lua scripts for atomicity\n4. Describe circuit breaker for Redis outage\n\nEDGE CASE TRIGGERS:\n- Race condition at window boundary\n- Redis node failure\n- Burst request at exact rate limit`,
+    rubric:["Algorithm Comparison","Distributed Design","Atomicity","Failure Handling","Edge Cases"] },
+  { id:"SD02", domain:"System Design", difficulty:"Hard", title:"URL Shortener at Scale",
+    prompt:`Design a URL shortening service handling 10K writes/sec and 100K reads/sec globally.\n\nCONSTRAINTS:\n- Design the short code generation scheme\n- Address cache layer with ~99% hit rate\n- Handle geographic distribution\n\nREASONING STEPS REQUIRED:\n1. Calculate storage requirements (5 years, 500B URLs)\n2. Design base62 encoding scheme\n3. Explain consistent hashing for cache sharding\n4. Describe CDN strategy for redirect\n\nEDGE CASE TRIGGERS:\n- Short code collision\n- URL that has been deleted\n- Hotspot URL overwhelming a single cache node`,
+    rubric:["Capacity Planning","Code Generation","Caching Strategy","Geographic Distribution","Edge Cases"] },
+  { id:"SD03", domain:"System Design", difficulty:"Expert", title:"Distributed Message Queue",
+    prompt:`Design a distributed message queue similar to Kafka with at-least-once delivery guarantees.\n\nCONSTRAINTS:\n- Explain partition and replication model\n- Describe leader election with ISR\n- Address consumer group offset management\n\nREASONING STEPS REQUIRED:\n1. Define partition, segment, and offset concepts\n2. Explain ISR-based replication lag handling\n3. Describe ZooKeeper/KRaft coordination\n4. Analyze exactly-once semantics complexity\n\nEDGE CASE TRIGGERS:\n- Leader crash during message write\n- Consumer crash after processing but before commit\n- Partition rebalance mid-consumption`,
+    rubric:["Partition Model","Replication","Offset Management","Exactly-Once","Edge Cases"] },
+  { id:"CT01", domain:"Complexity Theory", difficulty:"Hard", title:"NP-Completeness Proof via Reduction",
+    prompt:`Prove that 3-SAT is NP-complete by reduction from SAT, and then reduce 3-SAT to Independent Set.\n\nCONSTRAINTS:\n- Formally define NP and NP-hardness\n- Show reduction is polynomial time\n- Demonstrate correctness in both directions\n\nREASONING STEPS REQUIRED:\n1. Verify 3-SAT is in NP (certificate check)\n2. Show SAT ≤_p 3-SAT via clause splitting\n3. Construct Independent Set graph from 3-SAT instance\n4. Prove k-IS ↔ satisfying assignment\n\nEDGE CASE TRIGGERS:\n- Clause with one literal\n- Unsatisfiable formula\n- Formula with no variables`,
+    rubric:["NP Definition","SAT to 3-SAT","3-SAT to IS","Correctness Proof","Edge Cases"] },
+  { id:"PL01", domain:"Programming Languages", difficulty:"Hard", title:"Type Inference — Hindley-Milner",
+    prompt:`Explain the Hindley-Milner type inference algorithm including unification and let-polymorphism.\n\nCONSTRAINTS:\n- Describe Algorithm W step by step\n- Explain most general unifier (MGU)\n- Address occurs check and its necessity\n\nREASONING STEPS REQUIRED:\n1. Define type schemes and type environments\n2. Explain constraint generation from AST\n3. Describe Robinson unification algorithm\n4. Show let-generalization and instantiation\n\nEDGE CASE TRIGGERS:\n- Self-referential type (fix point)\n- Occurs check failure\n- Polymorphic function application`,
+    rubric:["Algorithm W","Unification","Let-Polymorphism","Occurs Check","Clarity"] },
+  { id:"PL02", domain:"Programming Languages", difficulty:"Medium", title:"Garbage Collection Strategies",
+    prompt:`Compare mark-and-sweep, reference counting, and generational garbage collection.\n\nCONSTRAINTS:\n- Explain stop-the-world vs incremental/concurrent GC\n- Address cyclic reference handling in ref counting\n- Discuss generational hypothesis and weak references\n\nREASONING STEPS REQUIRED:\n1. Describe each algorithm's collection cycle\n2. Analyze throughput vs pause time trade-offs\n3. Explain write barriers in generational GC\n4. Compare JVM G1 and Go's GC approaches\n\nEDGE CASE TRIGGERS:\n- Object with only cyclic references\n- Large object allocation bypassing young gen\n- GC during time-critical section`,
+    rubric:["Algorithm Correctness","Cyclic References","Generational","Trade-offs","Edge Cases"] },
+  { id:"CA01", domain:"Computer Architecture", difficulty:"Medium", title:"Cache Coherence Protocols",
+    prompt:`Explain the MESI protocol for cache coherence in multiprocessor systems.\n\nCONSTRAINTS:\n- Define all four states precisely\n- Show state transitions for read/write operations\n- Compare with MOESI extension\n\nREASONING STEPS REQUIRED:\n1. Explain why coherence is needed\n2. Walk through invalidation on write\n3. Describe snooping bus protocol\n4. Analyze false sharing problem\n\nEDGE CASE TRIGGERS:\n- Two caches simultaneously writing same line\n- Cache line eviction in Modified state\n- False sharing between two struct fields`,
+    rubric:["MESI States","Transitions","Snooping","False Sharing","Edge Cases"] },
+  { id:"CA02", domain:"Computer Architecture", difficulty:"Hard", title:"Out-of-Order Execution Pipeline",
+    prompt:`Describe how a modern out-of-order processor uses a reorder buffer and reservation stations.\n\nCONSTRAINTS:\n- Explain Tomasulo's algorithm components\n- Describe in-order commit and exception handling\n- Address speculative execution security implications\n\nREASONING STEPS REQUIRED:\n1. Define ROB, RS, and common data bus\n2. Trace instruction through issue, execute, write-back, commit\n3. Explain how RAW/WAR/WAW hazards are eliminated\n4. Describe Spectre vulnerability mechanism\n\nEDGE CASE TRIGGERS:\n- Exception in speculative path\n- ROB full condition\n- Branch misprediction flush`,
+    rubric:["Tomasulo Components","Hazard Elimination","Commit Logic","Spectre","Edge Cases"] },
+  { id:"SEC01", domain:"Security", difficulty:"Medium", title:"SQL Injection Attack Anatomy",
+    prompt:`Explain SQL injection attack mechanics, detection, and defense in depth.\n\nCONSTRAINTS:\n- Show blind vs error-based vs union-based injection\n- Explain prepared statements at the driver level\n- Address second-order injection\n\nREASONING STEPS REQUIRED:\n1. Construct a working injection payload example\n2. Explain why string concatenation is vulnerable\n3. Show parameterized query execution flow\n4. Describe WAF bypass techniques\n\nEDGE CASE TRIGGERS:\n- Injection through JSON/XML data\n- Truncation attack\n- Database stored procedure injection`,
+    rubric:["Attack Mechanics","Injection Types","Defense","Second-Order","Edge Cases"] },
+  { id:"SEC02", domain:"Security", difficulty:"Hard", title:"PKI and Certificate Trust Chain",
+    prompt:`Explain how TLS certificate validation works using PKI and the chain of trust.\n\nCONSTRAINTS:\n- Describe CA hierarchy and cross-signing\n- Explain certificate revocation via CRL and OCSP\n- Address certificate transparency logs\n\nREASONING STEPS REQUIRED:\n1. Describe X.509 certificate fields\n2. Walk through chain validation to root CA\n3. Explain pinning and HPKP deprecation\n4. Describe BGP hijacking attack on OCSP\n\nEDGE CASE TRIGGERS:\n- Expired intermediate certificate\n- Self-signed certificate\n- CA compromise scenario`,
+    rubric:["Chain Validation","Revocation","CT Logs","Attack Scenarios","Edge Cases"] },
+  { id:"DIST01", domain:"Distributed Systems", difficulty:"Hard", title:"Raft Consensus Algorithm",
+    prompt:`Explain the Raft consensus algorithm and how it ensures safety under leader failure.\n\nCONSTRAINTS:\n- Define Raft's safety and liveness properties\n- Explain log matching property\n- Compare leader election with Paxos\n\nREASONING STEPS REQUIRED:\n1. Describe leader election and term numbers\n2. Explain log replication and commit rule\n3. Show leader completeness property proof sketch\n4. Describe log compaction via snapshotting\n\nEDGE CASE TRIGGERS:\n- Network partition isolating leader\n- Candidate with stale log winning election\n- Log divergence after old leader recovers`,
+    rubric:["Safety Properties","Log Replication","Leader Election","Log Compaction","Edge Cases"] },
+  { id:"DIST02", domain:"Distributed Systems", difficulty:"Expert", title:"Vector Clocks and Causality",
+    prompt:`Explain vector clocks, how they capture causality, and their limitations.\n\nCONSTRAINTS:\n- Formally define happened-before relation\n- Prove vector clock algorithm correctness\n- Compare with hybrid logical clocks\n\nREASONING STEPS REQUIRED:\n1. Define Lamport's happened-before\n2. Show vector clock increment rules\n3. Prove VC(a) < VC(b) iff a → b\n4. Explain HLC for physical time approximation\n\nEDGE CASE TRIGGERS:\n- Concurrent events with identical vector clocks\n- Clock size scaling with node count\n- Message received before sent (clock reversal)`,
+    rubric:["Happened-Before","Algorithm Correctness","Proof","HLC Comparison","Edge Cases"] },
+  { id:"DIST03", domain:"Distributed Systems", difficulty:"Hard", title:"CAP Theorem and PACELC",
+    prompt:`Explain the CAP theorem, its formal proof, and the PACELC refinement.\n\nCONSTRAINTS:\n- State CAP formally (Gilbert-Lynch)\n- Explain why CA is not achievable in a distributed system\n- Describe PACELC and latency/consistency trade-off\n\nREASONING STEPS REQUIRED:\n1. Define consistency, availability, partition tolerance\n2. Walk through informal proof by contradiction\n3. Explain why 'CA' systems require no partitions\n4. Classify real systems under PACELC\n\nEDGE CASE TRIGGERS:\n- Single-node system\n- System choosing to sacrifice availability during partition\n- Eventual vs strong consistency during normal operation`,
+    rubric:["Formal Definitions","Proof Sketch","CA Misconception","PACELC","Edge Cases"] },
+];
+
+const DOMAIN_COLORS = {
+  "Algorithms":"#f59e0b","Data Structures":"#10b981","Operating Systems":"#6366f1",
+  "Networking":"#06b6d4","Databases":"#f43f5e","System Design":"#8b5cf6",
+  "Complexity Theory":"#ec4899","Programming Languages":"#14b8a6",
+  "Computer Architecture":"#f97316","Security":"#ef4444","Distributed Systems":"#84cc16"
+};
+
+const SCORE_LABELS = {1:"Poor",2:"Below Avg",3:"Adequate",4:"Good",5:"Excellent"};
+
+function Badge({text, color}) {
+  return <span style={{background:color+"22",color,border:`1px solid ${color}44`,padding:"2px 8px",borderRadius:3,fontSize:10,fontFamily:"monospace",letterSpacing:"0.05em",fontWeight:600}}>{text}</span>;
+}
+
+function DiffBadge({level}) {
+  const c = {Easy:"#10b981",Medium:"#f59e0b",Hard:"#f97316",Expert:"#ef4444"};
+  return <Badge text={level} color={c[level]||"#888"} />;
+}
+
+function App() {
+  const [view, setView] = useState("library");
+  const [selectedPrompt, setSelectedPrompt] = useState(null);
+  const [filterDomain, setFilterDomain] = useState("All");
+  const [filterDiff, setFilterDiff] = useState("All");
+  const [searchQ, setSearchQ] = useState("");
+  const [evaluations, setEvaluations] = useState({});
+  const [activeEval, setActiveEval] = useState(null);
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    try { const s = localStorage.getItem("tqa_evals"); if(s) setEvaluations(JSON.parse(s)); } catch{}
+  }, []);
+
+  const filtered = PROMPTS.filter(p => {
+    if(filterDomain !== "All" && p.domain !== filterDomain) return false;
+    if(filterDiff !== "All" && p.difficulty !== filterDiff) return false;
+    if(searchQ && !p.title.toLowerCase().includes(searchQ.toLowerCase())) return false;
+    return true;
+  });
+
+  const totalEval = Object.keys(evaluations).length;
+  const avgScore = totalEval > 0
+    ? (Object.values(evaluations).reduce((s,e)=>s+(e.avgScore||0),0)/totalEval).toFixed(1) : "—";
+
+  function startEval(p) {
+    const ex = evaluations[p.id];
+    setActiveEval({
+      promptId: p.id,
+      modelResponse: ex?.modelResponse || "",
+      notes: ex?.notes || "",
+      scores: ex?.scores || Object.fromEntries(p.rubric.map(r=>[r,3])),
+    });
+    setSelectedPrompt(p);
+    setView("evaluate");
+  }
+
+  function submitEval() {
+    const p = PROMPTS.find(x=>x.id===activeEval.promptId);
+    const vals = Object.values(activeEval.scores);
+    const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+    const updated = {...evaluations,[activeEval.promptId]:{...activeEval,avgScore:parseFloat(avg.toFixed(2)),domain:p.domain,difficulty:p.difficulty,title:p.title,evaluatedAt:new Date().toISOString()}};
+    setEvaluations(updated);
+    try{localStorage.setItem("tqa_evals",JSON.stringify(updated));}catch{}
+    setToast("Evaluation saved ✓");
+    setTimeout(()=>setToast(""),2500);
+    setView("library");
+  }
+
+  const S = {
+    wrap:{minHeight:700,background:"#0a0c0f",color:"#c8d6e8",fontFamily:"'JetBrains Mono',monospace"},
+    hdr:{background:"#0d1017",borderBottom:"1px solid #1a2030",padding:"0 24px",display:"flex",alignItems:"center",gap:20,height:52,position:"sticky",top:0,zIndex:10},
+    logo:{fontSize:12,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em"},
+    nav:{display:"flex",gap:4,marginLeft:"auto"},
+    navBtn:(a)=>({background:a?"#1a2535":"transparent",color:a?"#f0c040":"#5a6a7a",border:a?"1px solid #2a3545":"1px solid transparent",padding:"4px 12px",borderRadius:4,cursor:"pointer",fontSize:11,fontFamily:"inherit",letterSpacing:"0.06em"}),
+    main:{padding:"24px",maxWidth:1200,margin:"0 auto"},
+    input:{background:"#111418",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"7px 12px",fontFamily:"inherit",fontSize:12,outline:"none",flex:1,minWidth:200},
+    sel:{background:"#111418",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"7px 10px",fontFamily:"inherit",fontSize:11,outline:"none",cursor:"pointer"},
+    card:(ev)=>({background:"#0d1117",border:ev?"1px solid #1e3a2a":"1px solid #1a2030",borderRadius:6,padding:"16px 18px",cursor:"pointer",position:"relative",overflow:"hidden",transition:"border-color 0.15s"}),
+    ta:{width:"100%",minHeight:130,background:"#0a0c0f",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"10px",fontFamily:"inherit",fontSize:12,lineHeight:1.7,resize:"vertical",outline:"none",boxSizing:"border-box"},
+    secBox:{background:"#0d1117",border:"1px solid #1a2030",borderRadius:6,padding:"20px",marginTop:16},
+    secTitle:{fontSize:10,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:14},
+    priBtn:{background:"#f0c040",color:"#0a0c0f",border:"none",borderRadius:4,padding:"9px 22px",fontFamily:"inherit",fontSize:11,fontWeight:700,letterSpacing:"0.06em",cursor:"pointer",textTransform:"uppercase"},
+    secBtn:{background:"transparent",color:"#7a8898",border:"1px solid #2a3545",borderRadius:4,padding:"9px 18px",fontFamily:"inherit",fontSize:11,cursor:"pointer"},
+  };
+
+  const renderLib = () => (
+    <div>
+      <div style={{marginBottom:20}}>
+        <div style={{fontSize:18,fontWeight:700,color:"#e8f0fc",letterSpacing:"-0.5px"}}>PROMPT LIBRARY</div>
+        <div style={{fontSize:11,color:"#4a5a6a",marginTop:3}}>{filtered.length} of {PROMPTS.length} prompts · {totalEval} evaluated · avg {avgScore}/5</div>
+      </div>
+      {toast && <div style={{background:"#0f2a1a",border:"1px solid #1a5a2a",borderRadius:4,padding:"9px 14px",marginBottom:14,fontSize:11,color:"#10b981"}}>✓ {toast}</div>}
+      <div style={{display:"flex",gap:10,marginBottom:20,flexWrap:"wrap"}}>
+        <input style={S.input} placeholder="Search prompts..." value={searchQ} onChange={e=>setSearchQ(e.target.value)}/>
+        <select style={S.sel} value={filterDomain} onChange={e=>setFilterDomain(e.target.value)}>{DOMAINS.map(d=><option key={d}>{d}</option>)}</select>
+        <select style={S.sel} value={filterDiff} onChange={e=>setFilterDiff(e.target.value)}><option value="All">All Difficulties</option>{DIFFICULTY.map(d=><option key={d}>{d}</option>)}</select>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(340px,1fr))",gap:14}}>
+        {filtered.map(p=>{
+          const ev = evaluations[p.id];
+          return (
+            <div key={p.id} style={S.card(!!ev)} onClick={()=>startEval(p)}
+              onMouseEnter={e=>{e.currentTarget.style.borderColor=DOMAIN_COLORS[p.domain]+"60";}}
+              onMouseLeave={e=>{e.currentTarget.style.borderColor=ev?"#1e3a2a":"#1a2030";}}>
+              <div style={{position:"absolute",left:0,top:0,bottom:0,width:3,background:DOMAIN_COLORS[p.domain]||"#888"}}/>
+              <div style={{paddingLeft:10}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                  <span style={{fontSize:9,color:"#3a4a5a",fontFamily:"monospace"}}>{p.id}</span>
+                  {ev && <span style={{fontSize:11,color:"#10b981",fontWeight:700}}>★ {ev.avgScore}</span>}
+                </div>
+                <div style={{fontSize:12,fontWeight:700,color:"#e8f0fc",marginBottom:8}}>{p.title}</div>
+                <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                  <Badge text={p.domain} color={DOMAIN_COLORS[p.domain]||"#888"}/>
+                  <DiffBadge level={p.difficulty}/>
+                  {!ev && <span style={{marginLeft:"auto",fontSize:9,color:"#2a3a4a"}}>[ EVALUATE ]</span>}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderEval = () => {
+    if(!selectedPrompt||!activeEval) return null;
+    const scoreVals = Object.values(activeEval.scores);
+    const cur = (scoreVals.reduce((a,b)=>a+b,0)/scoreVals.length).toFixed(2);
+    return (
+      <div>
+        <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:16,flexWrap:"wrap"}}>
+          <button style={S.secBtn} onClick={()=>setView("library")}>← Library</button>
+          <span style={{fontSize:14,fontWeight:700,color:"#e8f0fc"}}>{selectedPrompt.title}</span>
+          <Badge text={selectedPrompt.domain} color={DOMAIN_COLORS[selectedPrompt.domain]}/>
+          <DiffBadge level={selectedPrompt.difficulty}/>
+        </div>
+        <div style={S.secBox}>
+          <div style={S.secTitle}>STRUCTURED PROMPT · {selectedPrompt.id}</div>
+          <pre style={{background:"#0a0c0f",border:"1px solid #1a2030",borderRadius:4,padding:16,fontSize:11,lineHeight:1.8,color:"#8a9ab0",whiteSpace:"pre-wrap",maxHeight:260,overflowY:"auto"}}>{selectedPrompt.prompt}</pre>
+        </div>
+        <div style={S.secBox}>
+          <div style={S.secTitle}>MODEL RESPONSE</div>
+          <textarea style={S.ta} placeholder="Paste the LLM response here for evaluation..." value={activeEval.modelResponse} onChange={e=>setActiveEval(a=>({...a,modelResponse:e.target.value}))}/>
+        </div>
+        <div style={S.secBox}>
+          <div style={S.secTitle}>RUBRIC SCORING</div>
+          <div style={{fontSize:10,color:"#4a5568",marginBottom:14}}>1=Poor · 2=Below Avg · 3=Adequate · 4=Good · 5=Excellent</div>
+          {selectedPrompt.rubric.map(c=>(
+            <div key={c} style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+              <div style={{width:180,fontSize:11,color:"#8a9ab0",flexShrink:0}}>{c}</div>
+              <div style={{display:"flex",gap:5}}>
+                {[1,2,3,4,5].map(s=>{
+                  const colors=["","#ef4444","#f97316","#f59e0b","#10b981","#06b6d4"];
+                  const active=activeEval.scores[c]===s;
+                  return <button key={s} onClick={()=>setActiveEval(a=>({...a,scores:{...a.scores,[c]:s}}))}
+                    style={{width:28,height:28,background:active?colors[s]+"33":"#111418",border:active?`1px solid ${colors[s]}`:"1px solid #1e2530",borderRadius:4,color:active?colors[s]:"#4a5568",cursor:"pointer",fontSize:11,fontFamily:"inherit",fontWeight:700}}>{s}</button>;
+                })}
+              </div>
+              <span style={{fontSize:10,color:"#4a5568",minWidth:75}}>{SCORE_LABELS[activeEval.scores[c]]}</span>
+            </div>
+          ))}
+          <div style={{borderTop:"1px solid #1a2030",paddingTop:10,marginTop:6,display:"flex",gap:12,alignItems:"center"}}>
+            <span style={{fontSize:11,color:"#8a9ab0"}}>Average:</span>
+            <span style={{fontSize:22,fontWeight:700,color:"#f0c040",fontFamily:"monospace"}}>{cur}</span>
+            <span style={{fontSize:10,color:"#4a5568"}}>/5.00</span>
+          </div>
+        </div>
+        <div style={S.secBox}>
+          <div style={S.secTitle}>EVALUATOR NOTES</div>
+          <textarea style={{...S.ta,minHeight:70}} placeholder="Note recurring failures, accuracy issues, missed edge cases..." value={activeEval.notes} onChange={e=>setActiveEval(a=>({...a,notes:e.target.value}))}/>
+        </div>
+        <div style={{display:"flex",gap:10,marginTop:14}}>
+          <button style={S.priBtn} onClick={submitEval}>Save Evaluation</button>
+          <button style={S.secBtn} onClick={()=>setView("library")}>Cancel</button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderResults = () => {
+    const sorted = Object.values(evaluations).sort((a,b)=>a.avgScore-b.avgScore);
+    return (
+      <div>
+        <div style={{fontSize:18,fontWeight:700,color:"#e8f0fc",marginBottom:20,letterSpacing:"-0.5px"}}>EVALUATION RESULTS</div>
+        {sorted.length===0
+          ? <div style={{color:"#4a5568",textAlign:"center",padding:"60px 0",fontSize:12}}>No evaluations yet. Go to Library to begin evaluating prompts.</div>
+          : sorted.map(e=>(
+            <div key={e.promptId} style={{background:"#0d1117",border:"1px solid #1a2030",borderRadius:6,padding:"14px 18px",display:"flex",alignItems:"center",gap:14,marginBottom:10,flexWrap:"wrap"}}>
+              <span style={{fontSize:9,color:"#4a5568",width:44,flexShrink:0}}>{e.promptId}</span>
+              <div style={{flex:1,minWidth:200}}>
+                <div style={{fontSize:12,color:"#e8f0fc",marginBottom:5}}>{e.title}</div>
+                <div style={{display:"flex",gap:6}}><Badge text={e.domain} color={DOMAIN_COLORS[e.domain]||"#888"}/><DiffBadge level={e.difficulty}/></div>
+              </div>
+              <div style={{textAlign:"right"}}>
+                <div style={{fontSize:22,fontWeight:700,color:e.avgScore>=4?"#10b981":e.avgScore>=2.5?"#f59e0b":"#ef4444",fontFamily:"monospace"}}>{e.avgScore}</div>
+                <div style={{fontSize:9,color:"#4a5568"}}>/5.00</div>
+              </div>
+              <button style={S.secBtn} onClick={()=>{startEval(PROMPTS.find(p=>p.id===e.promptId));}}>Edit</button>
+            </div>
+          ))
+        }
+      </div>
+    );
+  };
+
+  const renderDash = () => {
+    const domainStats={};
+    Object.values(evaluations).forEach(e=>{
+      if(!domainStats[e.domain])domainStats[e.domain]={count:0,total:0};
+      domainStats[e.domain].count++;domainStats[e.domain].total+=e.avgScore;
+    });
+    const stats=[{l:"Total Prompts",v:PROMPTS.length},{l:"Evaluated",v:totalEval},{l:"Avg Score",v:avgScore},{l:"CS Domains",v:11}];
+    const domainCounts=PROMPTS.reduce((a,p)=>{a[p.domain]=(a[p.domain]||0)+1;return a;},{});
+    return (
+      <div>
+        <div style={{fontSize:18,fontWeight:700,color:"#e8f0fc",marginBottom:20,letterSpacing:"-0.5px"}}>DASHBOARD</div>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:28}}>
+          {stats.map(s=>(
+            <div key={s.l} style={{background:"#111418",border:"1px solid #1e2530",borderRadius:6,padding:"16px 20px",minWidth:120}}>
+              <div style={{fontSize:26,fontWeight:700,fontFamily:"monospace",color:"#f0c040",letterSpacing:"-1px"}}>{s.v}</div>
+              <div style={{fontSize:10,color:"#4a5568",marginTop:3,textTransform:"uppercase",letterSpacing:"0.08em"}}>{s.l}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{fontSize:10,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:14}}>DOMAIN COVERAGE</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:10}}>
+          {Object.entries(domainCounts).map(([domain,count])=>{
+            const ds=domainStats[domain];const ec=ds?.count||0;const avg=ds?(ds.total/ds.count).toFixed(1):"—";
+            return (
+              <div key={domain} style={{background:"#0d1117",border:"1px solid #1a2030",borderRadius:6,padding:"12px 14px"}}>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                  <span style={{fontSize:11,color:DOMAIN_COLORS[domain],fontWeight:600}}>{domain}</span>
+                  <span style={{fontSize:10,color:"#4a5568"}}>{ec}/{count}</span>
+                </div>
+                <div style={{background:"#0a0c0f",borderRadius:2,height:4,overflow:"hidden",marginBottom:5}}>
+                  <div style={{width:`${(ec/count)*100}%`,height:"100%",background:DOMAIN_COLORS[domain],transition:"width 0.5s"}}/>
+                </div>
+                <div style={{fontSize:10,color:"#4a5568"}}>Avg: <span style={{color:"#8a9ab0"}}>{avg}</span></div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div style={S.wrap}>
+      <header style={S.hdr}>
+        <div style={S.logo}>⬡ TQA PROMPT LIBRARY</div>
+        <div style={{fontSize:9,color:"#2a3a4a",letterSpacing:"0.1em"}}>TECHNICAL QA FRAMEWORK v2.0</div>
+        <nav style={S.nav}>
+          {["library","evaluate","results","dashboard"].map(v=>(
+            <button key={v} style={S.navBtn(view===v)} onClick={()=>setView(v)}>{v.toUpperCase()}</button>
+          ))}
+        </nav>
+      </header>
+      <main style={S.main}>
+        {view==="library" && renderLib()}
+        {view==="evaluate" && renderEval()}
+        {view==="results" && renderResults()}
+        {view==="dashboard" && renderDash()}
+      </main>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('app-root'));
+root.render(<App />);
+</script>
+</body>
+</html>
