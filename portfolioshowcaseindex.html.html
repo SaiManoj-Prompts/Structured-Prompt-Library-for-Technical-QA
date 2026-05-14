@@ -110,6 +110,7 @@
     overflow: hidden;
     max-width: 700px;
     margin-bottom: 48px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(240, 192, 64, 0.05);
   }
 
   .metric {
@@ -118,6 +119,12 @@
     padding: 20px 24px;
     position: relative;
     animation: fadeUp 0.6s ease both;
+    transition: all 0.3s ease;
+  }
+
+  .metric:hover {
+    background: var(--bg3);
+    transform: translateY(-2px);
   }
 
   .metric:nth-child(1) { animation-delay: 0.1s; }
@@ -132,6 +139,7 @@
     letter-spacing: -1px;
     line-height: 1;
     margin-bottom: 4px;
+    text-shadow: 0 0 20px rgba(240, 192, 64, 0.3);
   }
 
   .metric-label {
@@ -155,6 +163,14 @@
     border-radius: 3px;
     border: 1px solid var(--border2);
     color: var(--text-dim);
+    transition: all 0.2s ease;
+    cursor: default;
+  }
+  .tag:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(240, 192, 64, 0.05);
+    transform: translateY(-1px);
   }
 
   /* ─── CTA ─────────────────────────────────────────── */
@@ -164,7 +180,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--gold);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
     color: #0a0c0f;
     padding: 13px 28px;
     border-radius: 4px;
@@ -174,12 +190,28 @@
     letter-spacing: 0.08em;
     text-decoration: none;
     text-transform: uppercase;
-    transition: all 0.2s;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
   }
-  .cta-primary:hover { background: #ffe060; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(240,192,64,0.2); }
+  .cta-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+  .cta-primary:hover::before {
+    transform: translateX(100%);
+  }
+  .cta-primary:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 12px 32px rgba(240,192,64,0.3), 0 0 0 1px rgba(240,192,64,0.2);
+  }
 
-  .cta-arrow { font-size: 14px; transition: transform 0.2s; }
-  .cta-primary:hover .cta-arrow { transform: translateX(4px); }
+  .cta-arrow { font-size: 14px; transition: transform 0.3s; }
+  .cta-primary:hover .cta-arrow { transform: translateX(6px); }
 
   .cta-hint {
     font-size: 10px;
@@ -216,13 +248,22 @@
     border-radius: 10px;
     overflow: hidden;
     box-shadow:
-      0 0 0 1px rgba(240,192,64,0.04),
+      0 0 0 1px rgba(240,192,64,0.06),
       0 32px 80px rgba(0,0,0,0.6),
-      0 0 120px rgba(240,192,64,0.03);
+      0 0 120px rgba(240,192,64,0.05),
+      0 -2px 20px rgba(240,192,64,0.02);
+    transition: box-shadow 0.3s ease;
+  }
+  .app-frame:hover {
+    box-shadow:
+      0 0 0 1px rgba(240,192,64,0.1),
+      0 40px 100px rgba(0,0,0,0.7),
+      0 0 160px rgba(240,192,64,0.08),
+      0 -2px 20px rgba(240,192,64,0.04);
   }
 
   .frame-bar {
-    background: #0a0d12;
+    background: linear-gradient(180deg, #0a0d12 0%, #080a0f 100%);
     border-bottom: 1px solid var(--border);
     padding: 10px 16px;
     display: flex;
@@ -231,9 +272,9 @@
   }
 
   .dot { width: 10px; height: 10px; border-radius: 50%; }
-  .dot-r { background: #ff5f57; }
-  .dot-y { background: #febc2e; }
-  .dot-g { background: #28c840; }
+  .dot-r { background: linear-gradient(135deg, #ff5f57 0%, #ff3b30 100%); box-shadow: 0 0 8px rgba(255, 95, 87, 0.4); }
+  .dot-y { background: linear-gradient(135deg, #febc2e 0%, #ffb300 100%); box-shadow: 0 0 8px rgba(254, 188, 46, 0.4); }
+  .dot-g { background: linear-gradient(135deg, #28c840 0%, #20a030 100%); box-shadow: 0 0 8px rgba(40, 200, 64, 0.4); }
 
   .frame-url {
     margin-left: 12px;
@@ -253,6 +294,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 16px;
+    background: linear-gradient(180deg, transparent 0%, rgba(240,192,64,0.02) 100%);
   }
 
   .footer-left { font-size: 11px; color: var(--text-muted); }
@@ -274,15 +316,26 @@
     align-items: center;
     gap: 10px;
     font-size: 10px;
-    color: var(--text-muted);
+    color: var(--gold);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     animation: bounce 2s infinite;
+    opacity: 0.7;
+  }
+  .scroll-hint::before {
+    content: '↓';
+    font-size: 14px;
+    animation: arrowPulse 1.5s ease-in-out infinite;
   }
 
   @keyframes bounce {
     0%, 100% { transform: translateY(0); opacity: 0.5; }
     50% { transform: translateY(6px); opacity: 1; }
+  }
+
+  @keyframes arrowPulse {
+    0%, 100% { opacity: 0.4; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(3px); }
   }
 
   @media (max-width: 640px) {
@@ -291,13 +344,25 @@
     .app-frame { margin: 0 12px 60px; }
     .section-divider { padding: 0 24px 24px; }
     .footer { padding: 24px; }
+    .scroll-hint { left: 24px; bottom: 30px; }
   }
+
+  /* ─── ENHANCED SCROLLBAR ───────────────────────────── */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); border-left: 1px solid var(--border); }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--gold-dim) 0%, var(--gold) 100%); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-light); }
 </style>
 </head>
 <body>
 
 <!-- ── HERO ─────────────────────────────────────────────────────────────────── -->
 <section class="hero">
+  <div class="animated-bg">
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+    <div class="floating-orb orb-3"></div>
+  </div>
   <div class="grid-overlay"></div>
   <div class="hero-inner">
 
@@ -555,31 +620,31 @@ function App() {
   }
 
   const S = {
-    wrap:{minHeight:700,background:"#0a0c0f",color:"#c8d6e8",fontFamily:"'JetBrains Mono',monospace"},
-    hdr:{background:"#0d1017",borderBottom:"1px solid #1a2030",padding:"0 24px",display:"flex",alignItems:"center",gap:20,height:52,position:"sticky",top:0,zIndex:10},
-    logo:{fontSize:12,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em"},
+    wrap:{minHeight:700,background:"linear-gradient(180deg, #0a0c0f 0%, #0d1017 100%)",color:"#c8d6e8",fontFamily:"'JetBrains Mono',monospace"},
+    hdr:{background:"linear-gradient(180deg, #0d1017 0%, #0a0d12 100%)",borderBottom:"1px solid #1a2030",padding:"0 24px",display:"flex",alignItems:"center",gap:20,height:52,position:"sticky",top:0,zIndex:10,boxShadow:"0 2px 8px rgba(0,0,0,0.3)"},
+    logo:{fontSize:12,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em",textShadow:"0 0 20px rgba(240,192,64,0.3)"},
     nav:{display:"flex",gap:4,marginLeft:"auto"},
-    navBtn:(a)=>({background:a?"#1a2535":"transparent",color:a?"#f0c040":"#5a6a7a",border:a?"1px solid #2a3545":"1px solid transparent",padding:"4px 12px",borderRadius:4,cursor:"pointer",fontSize:11,fontFamily:"inherit",letterSpacing:"0.06em"}),
+    navBtn:(a)=>({background:a?"linear-gradient(135deg, #1a2535 0%, #253045 100%)":"transparent",color:a?"#f0c040":"#5a6a7a",border:a?"1px solid #2a3545":"1px solid transparent",padding:"4px 12px",borderRadius:4,cursor:"pointer",fontSize:11,fontFamily:"inherit",letterSpacing:"0.06em",transition:"all 0.2s ease"}),
     main:{padding:"24px",maxWidth:1200,margin:"0 auto"},
-    input:{background:"#111418",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"7px 12px",fontFamily:"inherit",fontSize:12,outline:"none",flex:1,minWidth:200},
-    sel:{background:"#111418",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"7px 10px",fontFamily:"inherit",fontSize:11,outline:"none",cursor:"pointer"},
-    card:(ev)=>({background:"#0d1117",border:ev?"1px solid #1e3a2a":"1px solid #1a2030",borderRadius:6,padding:"16px 18px",cursor:"pointer",position:"relative",overflow:"hidden",transition:"border-color 0.15s"}),
-    ta:{width:"100%",minHeight:130,background:"#0a0c0f",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"10px",fontFamily:"inherit",fontSize:12,lineHeight:1.7,resize:"vertical",outline:"none",boxSizing:"border-box"},
-    secBox:{background:"#0d1117",border:"1px solid #1a2030",borderRadius:6,padding:"20px",marginTop:16},
-    secTitle:{fontSize:10,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:14},
-    priBtn:{background:"#f0c040",color:"#0a0c0f",border:"none",borderRadius:4,padding:"9px 22px",fontFamily:"inherit",fontSize:11,fontWeight:700,letterSpacing:"0.06em",cursor:"pointer",textTransform:"uppercase"},
-    secBtn:{background:"transparent",color:"#7a8898",border:"1px solid #2a3545",borderRadius:4,padding:"9px 18px",fontFamily:"inherit",fontSize:11,cursor:"pointer"},
+    input:{background:"#111418",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"7px 12px",fontFamily:"inherit",fontSize:12,outline:"none",flex:1,minWidth:200,transition:"border-color 0.2s"},
+    sel:{background:"#111418",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"7px 10px",fontFamily:"inherit",fontSize:11,outline:"none",cursor:"pointer",transition:"border-color 0.2s"},
+    card:(ev)=>({background:"linear-gradient(180deg, #0d1117 0%, #0a0d12 100%)",border:ev?"1px solid #1e3a2a":"1px solid #1a2030",borderRadius:6,padding:"16px 18px",cursor:"pointer",position:"relative",overflow:"hidden",transition:"all 0.2s ease",boxShadow:ev?"0 0 0 1px rgba(30,58,42,0.3)":"none"}),
+    ta:{width:"100%",minHeight:130,background:"#0a0c0f",border:"1px solid #1e2530",borderRadius:4,color:"#c8d6e8",padding:"10px",fontFamily:"inherit",fontSize:12,lineHeight:1.7,resize:"vertical",outline:"none",boxSizing:"border-box",transition:"border-color 0.2s"},
+    secBox:{background:"linear-gradient(180deg, #0d1117 0%, #0a0d12 100%)",border:"1px solid #1a2030",borderRadius:6,padding:"20px",marginTop:16,boxShadow:"0 2px 8px rgba(0,0,0,0.2)"},
+    secTitle:{fontSize:10,fontWeight:700,color:"#f0c040",letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:14,textShadow:"0 0 15px rgba(240,192,64,0.2)"},
+    priBtn:{background:"linear-gradient(135deg, #f0c040 0%, #ffd760 100%)",color:"#0a0c0f",border:"none",borderRadius:4,padding:"9px 22px",fontFamily:"inherit",fontSize:11,fontWeight:700,letterSpacing:"0.06em",cursor:"pointer",textTransform:"uppercase",boxShadow:"0 2px 8px rgba(240,192,64,0.3)",transition:"all 0.2s ease"},
+    secBtn:{background:"transparent",color:"#7a8898",border:"1px solid #2a3545",borderRadius:4,padding:"9px 18px",fontFamily:"inherit",fontSize:11,cursor:"pointer",transition:"all 0.2s ease"},
   };
 
   const renderLib = () => (
     <div>
       <div style={{marginBottom:20}}>
-        <div style={{fontSize:18,fontWeight:700,color:"#e8f0fc",letterSpacing:"-0.5px"}}>PROMPT LIBRARY</div>
+        <div style={{fontSize:18,fontWeight:700,color:"#e8f0fc",letterSpacing:"-0.5px",textShadow:"0 0 30px rgba(232,240,252,0.1)"}}>PROMPT LIBRARY</div>
         <div style={{fontSize:11,color:"#4a5a6a",marginTop:3}}>{filtered.length} of {PROMPTS.length} prompts · {totalEval} evaluated · avg {avgScore}/5</div>
       </div>
-      {toast && <div style={{background:"#0f2a1a",border:"1px solid #1a5a2a",borderRadius:4,padding:"9px 14px",marginBottom:14,fontSize:11,color:"#10b981"}}>✓ {toast}</div>}
+      {toast && <div style={{background:"linear-gradient(135deg, #0f2a1a 0%, #1a3a2a 100%)",border:"1px solid #1a5a2a",borderRadius:4,padding:"9px 14px",marginBottom:14,fontSize:11,color:"#10b981",boxShadow:"0 2px 12px rgba(16,185,129,0.2)",animation:"fadeUp 0.3s ease"}}>✓ {toast}</div>}
       <div style={{display:"flex",gap:10,marginBottom:20,flexWrap:"wrap"}}>
-        <input style={S.input} placeholder="Search prompts..." value={searchQ} onChange={e=>setSearchQ(e.target.value)}/>
+        <input style={S.input} placeholder="Search prompts..." value={searchQ} onChange={e=>setSearchQ(e.target.value)} onFocus={e=>{e.currentTarget.style.borderColor="var(--gold)";}} onBlur={e=>{e.currentTarget.style.borderColor="#1e2530";}}/>
         <select style={S.sel} value={filterDomain} onChange={e=>setFilterDomain(e.target.value)}>{DOMAINS.map(d=><option key={d}>{d}</option>)}</select>
         <select style={S.sel} value={filterDiff} onChange={e=>setFilterDiff(e.target.value)}><option value="All">All Difficulties</option>{DIFFICULTY.map(d=><option key={d}>{d}</option>)}</select>
       </div>
@@ -588,13 +653,13 @@ function App() {
           const ev = evaluations[p.id];
           return (
             <div key={p.id} style={S.card(!!ev)} onClick={()=>startEval(p)}
-              onMouseEnter={e=>{e.currentTarget.style.borderColor=DOMAIN_COLORS[p.domain]+"60";}}
-              onMouseLeave={e=>{e.currentTarget.style.borderColor=ev?"#1e3a2a":"#1a2030";}}>
+              onMouseEnter={e=>{e.currentTarget.style.borderColor=DOMAIN_COLORS[p.domain]+"60";e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 4px 16px rgba(0,0,0,0.3)";}}
+              onMouseLeave={e=>{e.currentTarget.style.borderColor=ev?"#1e3a2a":"#1a2030";e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none";}}>
               <div style={{position:"absolute",left:0,top:0,bottom:0,width:3,background:DOMAIN_COLORS[p.domain]||"#888"}}/>
               <div style={{paddingLeft:10}}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
                   <span style={{fontSize:9,color:"#3a4a5a",fontFamily:"monospace"}}>{p.id}</span>
-                  {ev && <span style={{fontSize:11,color:"#10b981",fontWeight:700}}>★ {ev.avgScore}</span>}
+                  {ev && <span style={{fontSize:11,color:"#10b981",fontWeight:700,textShadow:"0 0 10px rgba(16,185,129,0.3)"}}>★ {ev.avgScore}</span>}
                 </div>
                 <div style={{fontSize:12,fontWeight:700,color:"#e8f0fc",marginBottom:8}}>{p.title}</div>
                 <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
